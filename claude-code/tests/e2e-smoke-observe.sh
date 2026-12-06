@@ -124,9 +124,19 @@ grep -q 'CLAUDE.md' "$AMLDIR/commands/doctor.md"                         || fail
 for t in intent spec task progress claude review skill; do
   [ -f "$AMLDIR/templates/$t.template.md" ]                              || fail "C4 template missing: $t"
 done
-for c in new go review next rule status doctor; do
+for c in new go review next rule status doctor test; do
   [ -f "$AMLDIR/commands/$c.md" ]                                        || fail "C4 command missing: $c"
 done
+[ "$(find "$AMLDIR/commands" -name '*.md' | wc -l)" -eq 8 ]              || fail "C4 there aren't 8 commands"
+# /aml:test — wired to the script and helper, with every state branch and the three questions
+grep -q 'scripts/testlock.py"' "$AMLDIR/commands/test.md"               || fail "C4 test.md → testlock.py"
+grep -q 'aml:test-writer' "$AMLDIR/commands/test.md"                     || fail "C4 test.md → test-writer"
+for k in 'new round' 'go in progress' 'ready to finish' 'no targets' 'needs check' 'restore pending' \
+         'the test tool (only if there isn'"'"'t one) · must-pass examples · approval of the example table' 'mutate-end' 'No automatic tests' '--accept' \
+         'Show the **whole** table in the conversation **before**' 'the **whole** approved example table'; do
+  grep -qF -- "$k" "$AMLDIR/commands/test.md"                            || fail "C4 test.md missing '$k'"
+done
+if grep -qE 'reset --hard|checkout -- \.' "$AMLDIR/commands/test.md"; then fail "C4 test.md has a whole-tree revert command"; fi
 grep -q 'intent.template.md' "$AMLDIR/commands/new.md"                   || fail "C4 new.md → intent template"
 grep -q 'REVIEW.md' "$AMLDIR/commands/new.md"                            || fail "C4 new.md → REVIEW.md"
 grep -q '.claude/skills' "$AMLDIR/commands/new.md"                       || fail "C4 new.md → rule cards"
@@ -150,6 +160,12 @@ grep -q 'safety net' "$AMLDIR/commands/doctor.md"                            || 
 # C6. Helper · safety net · reference docs
 [ -f "$AMLDIR/agents/verifier.md" ]                                      || fail "C6 verifier missing"
 grep -q '^tools: Read, Bash, Grep, Glob$' "$AMLDIR/agents/verifier.md"   || fail "C6 verifier must be read-only"
+[ -f "$AMLDIR/agents/test-writer.md" ]                                   || fail "C6 test-writer missing"
+grep -q '^name: test-writer$' "$AMLDIR/agents/test-writer.md"            || fail "C6 test-writer name"
+for k in 'Do not read' 'worked out by hand' 'mocks only for the outside world' 'weak checks' 'skip' 'property check' 'regression protection' 'task number' 'Example table' 'Self-check'; do
+  grep -q "$k" "$AMLDIR/agents/test-writer.md"                            || fail "C6 test-writer missing '$k'"
+done
+[ -f "$AMLDIR/scripts/testlock.py" ]                                     || fail "C6 testlock.py missing"
 [ -x "$AMLDIR/hooks/aml-guard.sh" ]                                      || fail "C6 safety net is not executable"
 for r in artifact-chain autonomy-and-guardrails next-steps; do
   [ -f "$AMLDIR/references/$r.md" ]                                      || fail "C6 reference doc missing: $r"
@@ -164,6 +180,9 @@ echo "$OUT" | grep -q '^Usage: '                                         || fail
 [ -f "$TMP/stage/aml/templates/claude.template.md" ]                     || fail "C2 copy template"
 [ -x "$TMP/stage/aml/hooks/aml-guard.sh" ]                               || fail "C2 copy safety net"
 [ -f "$TMP/stage/aml/agents/verifier.md" ]                               || fail "C2 copy verifier"
+[ -f "$TMP/stage/aml/agents/test-writer.md" ]                            || fail "C2 copy test-writer"
+[ -f "$TMP/stage/aml/commands/test.md" ]                                 || fail "C2 copy test command"
+python3 "$TMP/stage/aml/scripts/testlock.py" --help >/dev/null 2>&1      || fail "C2 copy testlock.py runs"
 [ -f "$TMP/stage/aml/references/next-steps.md" ]                         || fail "C2 copy reference doc"
 
 echo "OK: part C passed"

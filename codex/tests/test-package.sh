@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # test-package.sh — checks the structure of the Codex edition aml package.
-#   A. names and descriptions of the 7 skills   B. every link inside the package points inside the package
+#   A. names and descriptions of the 8 skills   B. every link inside the package points inside the package
 #   C. resources and the measuring script work even when only the package is copied (no sibling folders)
-#   D. (if codex is available) installing into an isolated CODEX_HOME puts 7 skills in the cache
+#   D. (if codex is available) installing into an isolated CODEX_HOME puts 8 skills in the cache
 #   E. no old name forms (aml-go, $aml:aml-go, etc.) left in docs or skills
 # Usage (from the repo root): bash codex/tests/test-package.sh
 set -euo pipefail
@@ -10,7 +10,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CODEX_DIR="$(cd "$HERE/.." && pwd)"
 PKG="$CODEX_DIR/aml"
-SKILLS="new go review next rule status doctor"
+SKILLS="new go review next rule status doctor test"
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
@@ -47,15 +47,20 @@ PY
       fail "A $s has Claude edition paths or calls"
     fi
   done
-  [ "$(find "$pkg/skills" -name SKILL.md | wc -l)" -eq 7 ] || fail "A there aren't 7 skills"
+  [ "$(find "$pkg/skills" -name SKILL.md | wc -l)" -eq 8 ] || fail "A there aren't 8 skills"
   for f in templates/agents.template.md templates/skill.template.md references/switching.md \
-           references/verification.md references/telemetry.md scripts/observe.py; do
+           references/verification.md references/telemetry.md references/test-first.md \
+           scripts/observe.py scripts/testlock.py; do
     [ -f "$pkg/$f" ] || fail "C resource missing: $f"
   done
+  for k in 'Who writes them' 'same session, before implementation' 'Do not read' 'worked out by hand' 'mocks only for the outside world' 'weak checks' 'skip' 'property check' 'regression protection' 'task number' 'Example table' 'Self-check'; do
+    grep -q "$k" "$pkg/references/test-first.md" || fail "C test-first.md missing '$k'"
+  done
+  python3 -B "$pkg/scripts/testlock.py" --help >/dev/null 2>&1 || fail "C testlock.py runs"
 }
 
 check_package "$PKG"
-echo "OK: A·B passed (7 skills, links stay inside the package)"
+echo "OK: A·B passed (8 skills, links stay inside the package)"
 
 # C. Copy only the package — without sibling folders (claude-code/, codex/tests)
 cp -r "$PKG" "$TMP/aml"
@@ -75,7 +80,7 @@ if command -v codex >/dev/null 2>&1; then
   codex plugin add aml@automix-light-en >/dev/null 2>&1 || fail "D couldn't install the plugin"
   codex plugin list 2>/dev/null | grep -q 'aml@automix-light-en *installed, enabled' || fail "D aml not in the install list"
   CACHE="$(find "$CODEX_HOME/plugins/cache" -mindepth 3 -maxdepth 3 -type d | head -1)"
-  [ "$(find "$CACHE/skills" -name SKILL.md | wc -l)" -eq 7 ] || fail "D the installed copy doesn't have 7 skills"
+  [ "$(find "$CACHE/skills" -name SKILL.md | wc -l)" -eq 8 ] || fail "D the installed copy doesn't have 8 skills"
   check_package "$CACHE"
   # Without calling the model, pull out only the skill list Codex will see — plugin skills show up like aml:go
   mkdir -p "$TMP/empty" && (cd "$TMP/empty" && codex debug prompt-input "check" >"$TMP/prompt.json" 2>/dev/null) \
@@ -84,7 +89,7 @@ if command -v codex >/dev/null 2>&1; then
     grep -q -- "- aml:$s: " "$TMP/prompt.json" || fail "D aml:$s is not in Codex's skill list"
   done
   grep -q -- "- aml:aml-" "$TMP/prompt.json" && fail "D Codex's skill list has the old name aml:aml-*"
-  echo "OK: D passed (7 skills in the isolated install, 7 like aml:go in Codex's list)"
+  echo "OK: D passed (8 skills in the isolated install, 8 like aml:go in Codex's list)"
 else
   echo "Skipped: D (no codex command)"
 fi

@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # test-package.sh — checks the structure of the Copilot edition aml package.
-#   A. names and descriptions of the 7 skills, no other edition's notation   B. every link inside the package points inside the package
+#   A. names and descriptions of the 8 skills, no other edition's notation   B. every link inside the package points inside the package
 #   C. resources, the hook, and the measuring script work even when only the package is copied (no sibling folders)
-#   D. (if copilot is available) installing into an isolated COPILOT_HOME lists 7 skills — the model is never called
+#   D. (if copilot is available) installing into an isolated COPILOT_HOME lists 8 skills — the model is never called
 # Usage (from the repo root): bash copilot/tests/test-package.sh
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COPILOT_DIR="$(cd "$HERE/.." && pwd)"
 PKG="$COPILOT_DIR/aml"
-SKILLS="new go review next rule status doctor"
+SKILLS="new go review next rule status doctor test"
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
@@ -46,17 +46,22 @@ PY
       fail "A $s has another edition's calls or paths — the Copilot edition uses the /aml:go form"
     fi
   done
-  [ "$(find "$pkg/skills" -name SKILL.md | wc -l)" -eq 7 ] || fail "A there aren't 7 skills"
+  [ "$(find "$pkg/skills" -name SKILL.md | wc -l)" -eq 8 ] || fail "A there aren't 8 skills"
   # Phrases easily left over when carrying things over from the Codex edition — the Copilot edition has a hook
   if grep -rnE 'no AML-specific blocking hook|~/\.codex|codex-measure' "$pkg" >&2; then
     fail "A Codex-edition-only phrases are left"
   fi
-  for f in hooks.json hooks/aml-guard.sh hooks/aml-guard.ps1 hooks/aml-guard.py agents/verifier.agent.md scripts/observe.py \
+  for f in hooks.json hooks/aml-guard.sh hooks/aml-guard.ps1 hooks/aml-guard.py agents/verifier.agent.md agents/test-writer.agent.md scripts/observe.py scripts/testlock.py \
            templates/agents.template.md templates/skill.template.md \
            references/switching.md references/verification.md references/telemetry.md references/artifact-chain.md; do
     [ -f "$pkg/$f" ] || fail "C resource missing: $f"
   done
   grep -q '^name: verifier$' "$pkg/agents/verifier.agent.md" || fail "C the verifier agent's name differs"
+  grep -q '^name: test-writer$' "$pkg/agents/test-writer.agent.md" || fail "C the test-writer agent's name differs"
+  for k in 'Do not read' 'worked out by hand' 'mocks only for the outside world' 'weak checks' 'skip' 'property check' 'regression protection' 'task number' 'Example table' 'Self-check'; do
+    grep -q "$k" "$pkg/agents/test-writer.agent.md" || fail "C test-writer missing '$k'"
+  done
+  python3 -B "$pkg/scripts/testlock.py" --help >/dev/null 2>&1 || fail "C testlock.py runs"
 }
 
 # Whether the marketplace file points to the plugin correctly
@@ -80,7 +85,7 @@ if (root / ".claude-plugin").exists() or (root / "aml" / ".claude-plugin").exist
 PY
 
 check_package "$PKG"
-echo "OK: A·B passed (7 skills, no other edition's notation, links stay inside the package)"
+echo "OK: A·B passed (8 skills, no other edition's notation, links stay inside the package)"
 
 # C. Copy only the package — without sibling folders (claude-code/, codex/, copilot/tests)
 cp -r "$PKG" "$TMP/aml"
@@ -112,10 +117,10 @@ sys.exit(0 if ok else 1)' || fail "D no enabled aml@automix-light-en in the inst
   (cd "$TMP/empty" && copilot skill list --json 2>/dev/null) | python3 -c '
 import json, sys
 names = sorted(s["name"] for s in json.load(sys.stdin) if s.get("source") == "plugin" and "/aml/skills/" in s.get("path", "").replace(chr(92), "/"))
-want = sorted("new go review next rule status doctor".split())
+want = sorted("new go review next rule status doctor test".split())
 if names != want:
     print("FAIL: D the skill list differs: %s" % names, file=sys.stderr); sys.exit(1)' || exit 1
-  echo "OK: D passed (7 skills in the isolated install — shown like /aml:go in the conversation)"
+  echo "OK: D passed (8 skills in the isolated install — shown like /aml:go in the conversation)"
 else
   echo "Skipped: D (no copilot command)"
 fi
