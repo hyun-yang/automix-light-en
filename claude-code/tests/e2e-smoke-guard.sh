@@ -80,6 +80,54 @@ rm -f "$TMP/.aml/FIXING"
 run "D6 removing the marker lets it through again" 0 Edit "$TMP" "$TMP/tests/test_app.py" ""
 echo "OK: D passed (test file protection)"
 
+# ── G. Guard 2b — protect locked tests (.aml/LOCKED, /aml:test) ───────────────
+# Only files on the lock list are blocked: the list decides, not name patterns; new files, open files and reads pass.
+lock_json() {
+  cat > "$1/.aml/LOCKED" <<'JSON'
+{"version": 1, "feature": "calculator", "round": "r", "tasks": ["1.1"], "tests": {"1.1": ["t"]},
+ "command": "pytest", "history": [],
+ "files": {"tests/test_calc.py": "x", "qa/check_price.py": "x", "pytest.ini": "x", "tests/test_open.py": "x"},
+ "open": {"tests/test_open.py": {"reason": "approved", "at": "t"}}}
+JSON
+}
+# The block message must say "stop and ask the user" and must not tell anyone to remove the marker.
+msg_check() {
+  local desc="$1" out
+  out=$(TOOL=Edit CWD="$TMP" FP="$TMP/tests/test_calc.py" python3 -c '
+import json, os
+print(json.dumps({"tool_name": "Edit", "cwd": os.environ["CWD"], "tool_input": {"file_path": os.environ["FP"]}}))' \
+        | bash "$GUARD" 2>&1)
+  echo "$out" | grep -q "stop and ask the user" || { echo "FAIL: $desc — no instruction to stop and ask: $out" >&2; exit 1; }
+  if echo "$out" | grep -qiE "rm |remove the marker|delete the marker"; then
+    echo "FAIL: $desc — tells to remove the marker: $out" >&2; exit 1
+  fi
+}
+mkdir -p "$TMP/.aml" && lock_json "$TMP"
+run "G1 editing a locked test (ex1)"              2 Edit  "$TMP" "$TMP/tests/test_calc.py" ""
+msg_check "G1 message"
+run "G1b a relative path is blocked too"          2 Edit  "$TMP" "tests/test_calc.py"      ""
+run "G2 code files pass (ex2)"                    0 Edit  "$TMP" "$TMP/src/calc.py"        ""
+run "G3 listed but outside the patterns (ex3)"    2 Edit  "$TMP" "$TMP/qa/check_price.py"  ""
+run "G3b test config file (ex3)"                  2 Write "$TMP" "$TMP/pytest.ini"         ""
+run "G4 new test file not on the list (ex4)"      0 Write "$TMP" "$TMP/tests/test_bug_12.py" ""
+run "G5 file opened by approval (ex5)"            0 Edit  "$TMP" "$TMP/tests/test_open.py" ""
+run "G6 read tools pass (ex6)"                    0 Read  "$TMP" "$TMP/tests/test_calc.py" ""
+run "G6b Bash is not part of this guard"          0 Bash  "$TMP" "" 'cat tests/test_calc.py'
+touch "$TMP/.aml/FIXING"
+run "G6c locked files stay blocked with FIXING"   2 Edit  "$TMP" "$TMP/qa/check_price.py" ""
+rm -f "$TMP/.aml/FIXING"
+printf 'guard: "off"\n' > "$TMP/.aml/config.yaml"
+run "G7 guard off lets it through"                0 Edit  "$TMP" "$TMP/tests/test_calc.py" ""
+rm -f "$TMP/.aml/config.yaml"
+printf '{broken JSON' > "$TMP/.aml/LOCKED"
+run "G7b a broken lock file blocks edits (ex7)"   2 Edit  "$TMP" "$TMP/src/calc.py"        ""
+rm -f "$TMP/.aml/LOCKED"
+run "G7c no marker lets it through (ex7)"         0 Edit  "$TMP" "$TMP/tests/test_calc.py" ""
+mkdir -p "$PLAIN/.aml" && lock_json "$PLAIN"
+run "G7d not an aml project lets it through (ex7)" 0 Edit "$PLAIN" "$PLAIN/tests/test_calc.py" ""
+rm -rf "$PLAIN/.aml"
+echo "OK: G passed (locked test protection)"
+
 # ── E. Turning off + fail-open ───────────────────────────────────────────────
 printf 'guard: "off"\n' > "$TMP/.aml/config.yaml"
 run "E1 guard off — secret key passes"  0 Bash "$TMP" "" 'echo KEY=1 >> .env'
