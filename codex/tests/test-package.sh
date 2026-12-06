@@ -62,6 +62,8 @@ PY
   grep -q 'testlock open --file' "$pkg/skills/go/SKILL.md" || fail "C go has no approval steps"
   grep -qF 'Write the tests first with `$aml:test`' "$pkg/skills/new/SKILL.md" || fail "C new has no $aml:test guidance"
   grep -q 'only check that a mock was called' "$pkg/skills/review/SKILL.md" || fail "C review has no test watch"
+  grep -qF 'Show the **whole** table in the conversation **before**' "$pkg/skills/test/SKILL.md" || fail "C test does not show the whole table before approval"
+  grep -qF 'the **whole** approved example table' "$pkg/skills/test/SKILL.md" || fail "C test does not record the whole table"
 }
 
 check_package "$PKG"
