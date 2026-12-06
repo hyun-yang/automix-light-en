@@ -1,6 +1,6 @@
 # automix-light — Codex edition
 
-This is aml for Codex. With 8 skills you work in the same order as the Claude Code edition (plan → build → check → record → improve after use). All conversation and documents are written in English.
+This is aml for Codex. Its 8 skills follow the same steps as the Claude Code edition (plan → build → check → record → improve after use). All conversations and documents are in English.
 
 ## Install
 
@@ -51,7 +51,7 @@ codex.cmd plugin list
 
 ### Usage and installation checks
 
-When you open Codex fresh and type `$aml`, the install is done if 8 skills show up with the plugin name in front, like `aml:new`. You can call a skill by typing it like `$aml:go`, or by asking in words, like "carry on with the remaining tasks". Codex has its own built-in commands such as `/new`·`/status`·`/review`, so use `$` when running aml skills, like `$aml:status`. The marketplace points to the folder you downloaded, so don't delete or move that folder.
+Start a new Codex session and type `$aml`. Installation is complete if you see 8 skills prefixed with the plugin name, such as `aml:new`. You can run a skill by typing its name, such as `$aml:go`, or by asking in plain English, for example "carry on with the remaining tasks". Codex has its own built-in commands such as `/new`·`/status`·`/review`, so use `$` when running aml skills, like `$aml:status`. The marketplace points to the folder you downloaded, so don't delete or move that folder.
 
 ### If the Korean edition is installed
 
@@ -76,7 +76,7 @@ These commands change `~/.codex/config.toml`, so check your existing settings be
 | `$aml:rule` | When the same mistake happens twice, writes a prevention rule into `AGENTS.md` or a rule card (`.agents/skills/`) | `/aml:rule` |
 | `$aml:status` | Summarizes progress and time · tokens · cost | `/aml:status` |
 | `$aml:doctor` | Checks readiness before starting work (doesn't change files) | `/aml:doctor` |
-| `$aml:test` | Before building, a helper that doesn't look at the implementation writes tests first and locks them; after building, it checks that the tests catch problems and releases the lock (optional, usually recommended) | `/aml:test` |
+| `$aml:test` | Before building, a helper writes and locks tests without looking at the implementation. After building, it checks that the tests catch problems and releases the lock (optional, usually recommended) | `/aml:test` |
 
 The project guide file is `AGENTS.md`. Codex reads it automatically every session.
 

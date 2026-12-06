@@ -1,6 +1,6 @@
 # automix-light — Copilot CLI edition
 
-This is aml for GitHub Copilot CLI (`copilot`, run in the terminal). With 8 skills you work in the same order as the Claude Code edition (plan → build → check → record → improve after use). All conversation and documents are written in English.
+This is aml for GitHub Copilot CLI (`copilot`, run in the terminal). Its 8 skills follow the same steps as the Claude Code edition (plan → build → check → record → improve after use). All conversations and documents are in English.
 
 > Install · skill list · safety-net hook · usage records were checked on Copilot CLI **1.0.98** (2026-10-19). Copilot Chat in VS Code isn't supported — it may read the same plugin, but that hasn't been checked.
 
@@ -33,7 +33,7 @@ For Windows contributor checks, run `python copilot/tests/test_guard_windows.py`
 
 **Register the `copilot/` folder.** Copilot also reads Claude Code's marketplace file, so if you register the `claude-code/` folder by mistake, the Claude Code edition gets installed instead of the Copilot CLI edition. The marketplace reads the downloaded folder directly, so don't delete or move that folder.
 
-When you open Copilot fresh and type `/aml`, the install is done if 8 skills show up with the plugin name in front, like `/aml:go`. You can call a skill by typing it like `/aml:go`, or by asking in words, like "carry on with the remaining tasks". Copilot has its own built-in commands such as `/new` (new conversation) and `/review` (code review), so always call aml skills with `aml:`, like `/aml:new`.
+Start a new Copilot session and type `/aml`. Installation is complete if you see 8 skills prefixed with the plugin name, such as `/aml:go`. You can run a skill by typing its name, such as `/aml:go`, or by asking in plain English, for example "carry on with the remaining tasks". Copilot has its own built-in commands such as `/new` (new conversation) and `/review` (code review), so always call aml skills with `aml:`, like `/aml:new`.
 
 To check the install in more detail, type `/env` in the Copilot conversation. If **Custom Agents** shows `verifier`·`test-writer` and **Hooks** shows `preToolUse: 1 hook (sources: aml)`, the checking and test-writing agents and the safety-net hook are on.
 
@@ -52,13 +52,13 @@ The Korean edition (`aml@automix-light`) uses the same skill names (`/aml:go` et
 | `/aml:rule` | When the same mistake happens twice, writes a prevention rule into `AGENTS.md` or a rule card (`.agents/skills/`) | `/aml:rule` | `$aml:rule` |
 | `/aml:status` | Summarizes progress and time · tokens · AI credits | `/aml:status` | `$aml:status` |
 | `/aml:doctor` | Checks readiness before starting work (doesn't change files) | `/aml:doctor` | `$aml:doctor` |
-| `/aml:test` | Before building, a helper that doesn't look at the implementation writes tests first and locks them; after building, it checks that the tests catch problems and releases the lock (optional, usually recommended) | `/aml:test` | `$aml:test` |
+| `/aml:test` | Before building, a helper writes and locks tests without looking at the implementation. After building, it checks that the tests catch problems and releases the lock (optional, usually recommended) | `/aml:test` | `$aml:test` |
 
 The project guide file is `AGENTS.md` (the same file as the Codex edition). Copilot reads `AGENTS.md` and `CLAUDE.md` together every session.
 
 ## Good to know
 
-- **Blocking risky actions** — like the Claude Code edition, the aml safety-net hook blocks committing `.env`, changing test files while fixing a bug, changing tests locked by `/aml:test`, and force push · hard reset · mass file deletion, and shows why it blocked and what to do on screen. But if the hook runs past its time limit (10 seconds), Copilot doesn't block the action. Have the user check hard-to-undo actions once more too. To turn blocking off, set `guard: "off"` in the project's `.aml/config.yaml`.
+- **Blocking risky actions** — like the Claude Code edition, the aml safety-net hook blocks committing `.env`, changing test files while fixing a bug, changing tests locked by `/aml:test`, and force push · hard reset · mass file deletion, and explains on screen why it blocked the action and what to do next. But if the hook runs past its time limit (10 seconds), Copilot doesn't block the action. Have the user double-check actions that are hard to undo. To turn blocking off, set `guard: "off"` in the project's `.aml/config.yaml`.
 - **Independent check** — when `/aml:go` finishes, a separate checking agent (`verifier`) checks whether the done criteria are met. "Independent check" is written in `progress.md` only when the check was actually handed over; if it couldn't be, "self-check" is written.
 - **Usage measuring** — reads the tokens and AI credits used for the current task from Copilot's session logs (`~/.copilot/session-state/`). These are numbers Copilot recorded itself, so they match the `Tokens`·`AI Credits` shown at the end of the screen. If it can't find the current session for sure, or the session changed partway through the task, it shows `Usage: no record` and never fills in values from another session. Dollar cost is calculated only for models whose prices are confirmed; the rest show "cost unknown". For the detailed rules, see the [usage measuring rules](aml/references/telemetry.md).
 - **Sending to Langfuse** — not supported in the first Copilot edition.

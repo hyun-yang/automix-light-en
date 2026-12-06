@@ -4,7 +4,7 @@ An example of planning a simple to-do app with aml, building and checking it, th
 
 ## The commands
 
-On top of the 4 original commands, 3 commands for review, planning improvements, and development rules were added, and v0.7.0 added 1 optional command that fixes tests first, for 8 in total. The example below runs without the optional `/aml:test`.
+The 4 original commands were followed by 3 more for review, planning improvements, and development rules. Release v0.7.0 added 1 optional command for writing and locking tests before building, bringing the total to 8. The example below runs without the optional `/aml:test`.
 
 | Kind | Commands |
 |---|---|

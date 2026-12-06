@@ -36,10 +36,10 @@ Follow the passes written in REVIEW.md. By default there are three.
 
 **Point out test changes separately** (apart from the three passes, when test files are in scope). A changed test may mean the check disappeared, not the bug.
 - Places where a test file was changed or deleted (especially locked tests in `.aml/LOCKED`)
-- Places where tests were turned off with skip · only · xfail · commenting out
+- Tests disabled with skip, only, or xfail, or by commenting them out
 - Places where an expected value changed — whether the reason and the user's approval are in progress.md
 - Weak checks — only checking that a value exists, that no exception was raised, or roughly true/false
-- Places that recompute the implementation's formula inside the test and compare
+- Tests that compare the result with a value calculated using the implementation's own formula
 - Places that only check that a mock was called and never look at the resulting value
 
 Write each finding like this:
