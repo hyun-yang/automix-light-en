@@ -13,13 +13,15 @@ A plugin that helps beginners go from planning through building, checking, and r
 | `$aml:rule` | When the same mistake happens twice, writes a prevention rule into `AGENTS.md` or a rule card (`.agents/skills/`) |
 | `$aml:status` | Summarizes progress and time · tokens · cost |
 | `$aml:doctor` | Checks readiness before starting work (doesn't change files) |
+| `$aml:test` | Before building, a helper that doesn't look at the implementation writes tests first and locks them; after building, it checks that the tests catch problems and releases the lock (optional, usually recommended) |
 
 ## Folders
 
-- `skills/` — the 7 skills
+- `skills/` — the 8 skills
 - `templates/` — 5 common templates (spec · task · progress · intent · review, same content as the Claude Code edition) and the Codex-only `agents.template.md` · `skill.template.md`
-- `references/` — [switch prep](references/switching.md) · [checking the done criteria](references/verification.md) · [measuring rules](references/telemetry.md) · [what each document is for](references/artifact-chain.md)
+- `references/` — [switch prep](references/switching.md) · [checking the done criteria](references/verification.md) · [measuring rules](references/telemetry.md) · [what each document is for](references/artifact-chain.md) · [test-first](references/test-first.md)
 - `scripts/observe.py` — usage recording and summary (Python standard library only)
+- `scripts/testlock.py` — lock, comparison, and restore bookkeeping for `$aml:test` (Python standard library only)
 
 ## Blocking risky actions
 

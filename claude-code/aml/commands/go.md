@@ -13,6 +13,18 @@ The person you are working with is a beginner. Write all reports and records in 
 
 Before any `observe.py` call, find a working Python: try `python3 -c "import sys"`, then `python -c "import sys"`, then `py -3 -c "import sys"`. Use the first command that succeeds for every `observe.py` call below. Replace the leading `python3` in the example with that command, including `-3` when using `py -3`. A command merely existing on PATH is not enough.
 
+## When locked tests exist (if /aml:test was used)
+
+If there is no `.aml/LOCKED`, skip this section — the flow below is exactly as before. If there is one, /aml:test has locked tests a person checked, so add the following to the task loop below. Here `testlock` means `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/testlock.py"`, with `python3` replaced by the Python command you found.
+
+- **Start** — check `testlock status`. If it says "go in progress", tell the user in one line: "I'll build the implementation so the locked tests pass (remaining targets: …)". If it says "needs check" or "restore pending", don't build anything; say "Please sort out the state with /aml:test first" and stop.
+- **Build** — don't change locked files (tests · test config). The safety net blocks attempts to change them. Fill in the `Interface:` lines in task.md and the empty stubs as they are.
+- **Check** — for each task, look at `testlock check --task <number>` and run the tests. "Tests that must pass now" and the existing tests must pass. "Tests that may still fail" (those for tasks not started yet) failing is normal — don't stop because of that.
+- **Before committing** — if `testlock check` reports a change (exit code 1), don't commit; stop and tell the user.
+- **When approval is needed** — if a locked test looks wrong, or input/output the user sees (the interface line) has to change, stop. Show "current expected value → new expected value, and why" in plain words and get approval. Once approved, add `- Approved: <reason> (user)` to progress.md → `testlock open --file <file> --reason "<reason>"` → only that change → `testlock close --file <file>` (which commits that change as `test: expected value change — <reason>`). This approval comes **on top of** the stopping rules below — the existing rules stay as they are.
+- **Bug-reproducing tests** — the reproducing test in the bug-fix step below goes in a new file. It isn't a locked file, so it isn't blocked.
+- **End** — add one line to the final report: "The finish check for the approved tests is still left — run /aml:test."
+
 ## Task loop
 
 Go through the unchecked tasks in task.md in order:

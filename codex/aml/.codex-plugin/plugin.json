@@ -1,6 +1,6 @@
 {
   "name": "aml",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "A light version of automix — an English plan→build→check→record flow for beginners (Codex edition)",
   "author": {
     "name": "Hayden"

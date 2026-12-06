@@ -9,7 +9,7 @@
       "name": "aml",
       "source": "./aml",
       "description": "A beginner's round: /aml:new (interview → spec.md/task.md) → /aml:go (build + check + independent check → progress.md) → /aml:review → /aml:next. Also /aml:rule · /aml:status · /aml:doctor. All conversation and output is in English.",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "category": "workflow"
     }
   ]

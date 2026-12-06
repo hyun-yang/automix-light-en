@@ -1,6 +1,6 @@
 # automix-light — Codex edition
 
-This is aml for Codex. With 7 skills you work in the same order as the Claude Code edition (plan → build → check → record → improve after use). All conversation and documents are written in English.
+This is aml for Codex. With 8 skills you work in the same order as the Claude Code edition (plan → build → check → record → improve after use). All conversation and documents are written in English.
 
 ## Install
 
@@ -51,7 +51,7 @@ codex.cmd plugin list
 
 ### Usage and installation checks
 
-When you open Codex fresh and type `$aml`, the install is done if 7 skills show up with the plugin name in front, like `aml:new`. You can call a skill by typing it like `$aml:go`, or by asking in words, like "carry on with the remaining tasks". Codex has its own built-in commands such as `/new`·`/status`·`/review`, so use `$` when running aml skills, like `$aml:status`. The marketplace points to the folder you downloaded, so don't delete or move that folder.
+When you open Codex fresh and type `$aml`, the install is done if 8 skills show up with the plugin name in front, like `aml:new`. You can call a skill by typing it like `$aml:go`, or by asking in words, like "carry on with the remaining tasks". Codex has its own built-in commands such as `/new`·`/status`·`/review`, so use `$` when running aml skills, like `$aml:status`. The marketplace points to the folder you downloaded, so don't delete or move that folder.
 
 ### If the Korean edition is installed
 
@@ -76,12 +76,13 @@ These commands change `~/.codex/config.toml`, so check your existing settings be
 | `$aml:rule` | When the same mistake happens twice, writes a prevention rule into `AGENTS.md` or a rule card (`.agents/skills/`) | `/aml:rule` |
 | `$aml:status` | Summarizes progress and time · tokens · cost | `/aml:status` |
 | `$aml:doctor` | Checks readiness before starting work (doesn't change files) | `/aml:doctor` |
+| `$aml:test` | Before building, a helper that doesn't look at the implementation writes tests first and locks them; after building, it checks that the tests catch problems and releases the lock (optional, usually recommended) | `/aml:test` |
 
 The project guide file is `AGENTS.md`. Codex reads it automatically every session.
 
 ## How it differs from the Claude Code edition (please read)
 
-- **Blocking risky actions** — This version has no AML-specific blocking hook. Codex's permission, sandbox, and approval settings apply depending on your environment, and don't guarantee the same blocking as the Claude edition's AML hook. For committing a `.env` file with secret keys, changing test files while fixing a bug, and force push · hard reset, the skills only give a warning, so check these yourself before they run.
+- **Blocking risky actions** — This version has no AML-specific blocking hook. Codex's permission, sandbox, and approval settings apply depending on your environment, and don't guarantee the same blocking as the Claude edition's AML hook. For committing a `.env` file with secret keys, changing test files while fixing a bug, and force push · hard reset, the skills only give a warning, so check these yourself before they run. Edits to tests locked by `$aml:test` aren't blocked automatically either; the pre-commit check and the finish check compare file fingerprints to reveal changes.
 - **Independent check** — the default is a **self-check** done within the same session. "Independent check" is written in `progress.md` only when the check was actually handed to a separate agent.
 - **Usage measuring** — it reads the tokens used for the current task from Codex's session logs (`~/.codex/sessions/`) and records usage. If it can't find the current session for sure, or there's no record from when the task started, it shows `Usage: no record`. It never fills in values from another session instead. Cost is calculated only for models whose prices are confirmed; the rest show "cost unknown". For the detailed rules, see the [usage measuring rules](aml/references/telemetry.md).
 - **Sending to Langfuse** — not supported in the first Codex edition.

@@ -62,6 +62,11 @@ PY
     grep -q "$k" "$pkg/agents/test-writer.agent.md" || fail "C test-writer missing '$k'"
   done
   python3 -B "$pkg/scripts/testlock.py" --help >/dev/null 2>&1 || fail "C testlock.py runs"
+  grep -q 'When locked tests exist' "$pkg/skills/go/SKILL.md" || fail "C go has no locked-tests section"
+  grep -q 'testlock check --task' "$pkg/skills/go/SKILL.md" || fail "C go has no per-task check"
+  grep -q 'testlock open --file' "$pkg/skills/go/SKILL.md" || fail "C go has no approval steps"
+  grep -qF 'Write the tests first with `/aml:test`' "$pkg/skills/new/SKILL.md" || fail "C new has no /aml:test guidance"
+  grep -q 'only check that a mock was called' "$pkg/skills/review/SKILL.md" || fail "C review has no test watch"
 }
 
 # Whether the marketplace file points to the plugin correctly

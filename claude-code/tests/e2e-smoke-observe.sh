@@ -146,6 +146,11 @@ grep -q 'How to check' "$AMLDIR/templates/claude.template.md"             || fai
 
 # C5. Build loop — fixing marker · independent check · review · on to the next round
 grep -q '.aml/FIXING' "$AMLDIR/commands/go.md"                           || fail "C5 go.md FIXING"
+grep -q 'When locked tests exist' "$AMLDIR/commands/go.md"               || fail "C5 go.md locked-tests section"
+grep -q 'testlock check --task' "$AMLDIR/commands/go.md"                 || fail "C5 go.md per-task check"
+grep -q 'testlock open --file' "$AMLDIR/commands/go.md"                  || fail "C5 go.md approval steps"
+grep -q 'Write the tests first with /aml:test' "$AMLDIR/commands/new.md" || fail "C5 new.md → /aml:test guidance"
+grep -q 'only check that a mock was called' "$AMLDIR/commands/review.md" || fail "C5 review.md test watch"
 grep -q 'aml:verifier' "$AMLDIR/commands/go.md"                          || fail "C5 go.md verifier"
 grep -q '/aml:review' "$AMLDIR/commands/go.md"                           || fail "C5 go.md → review"
 grep -q '/aml:next' "$AMLDIR/commands/go.md"                             || fail "C5 go.md → next"

@@ -35,6 +35,14 @@ Follow the passes written in REVIEW.md. By default there are three.
 2. **Safety** — passwords or API keys written into the code, other people's data leaking onto the screen or into logs, places that trust user input as is
 3. **Promises kept** — places that differ from the done criteria or decisions in spec.md, places that drifted from the plan in task.md without the plan being updated, whether the risks written under "Concerns" were actually handled
 
+**Point out test changes separately** (apart from the three passes, when test files are in scope). A changed test may mean the check disappeared, not the bug.
+- Places where a test file was changed or deleted (especially locked tests in `.aml/LOCKED`)
+- Places where tests were turned off with skip · only · xfail · commenting out
+- Places where an expected value changed — whether the reason and the user's approval are in progress.md
+- Weak checks — only checking that a value exists, that no exception was raised, or roughly true/false
+- Places that recompute the implementation's formula inside the test and compare
+- Places that only check that a mock was called and never look at the resulting value
+
 Write each finding like this:
 
 ```

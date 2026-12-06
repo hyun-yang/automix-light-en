@@ -4,12 +4,13 @@ An example of planning a simple to-do app with aml, building and checking it, th
 
 ## The commands
 
-On top of the 4 original commands, 3 commands for review, planning improvements, and development rules were added, for 7 in total.
+On top of the 4 original commands, 3 commands for review, planning improvements, and development rules were added, and v0.7.0 added 1 optional command that fixes tests first, for 8 in total. The example below runs without the optional `/aml:test`.
 
 | Kind | Commands |
 |---|---|
 | Original commands | `/aml:new`, `/aml:go`, `/aml:status`, `/aml:doctor` |
 | Added in v0.6.0 | `/aml:review`, `/aml:next`, `/aml:rule` |
+| Optional (v0.7.0) | `/aml:test` |
 
 The basic order is to plan with `/aml:new` and build with `/aml:go`. When `/aml:go` finishes, it also runs a review automatically. Use the other commands when you need them.
 

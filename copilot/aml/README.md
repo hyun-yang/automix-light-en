@@ -13,18 +13,21 @@ A plugin that helps beginners go from planning through building, checking, and r
 | `/aml:rule` | When the same mistake happens twice, writes a prevention rule into `AGENTS.md` or a rule card (`.agents/skills/`) |
 | `/aml:status` | Summarizes progress and time · tokens · AI credits |
 | `/aml:doctor` | Checks readiness before starting work (doesn't change files) |
+| `/aml:test` | Before building, a helper that doesn't look at the implementation writes tests first and locks them; after building, it checks that the tests catch problems and releases the lock (optional, usually recommended) |
 
 Copilot has built-in commands like `/new`·`/review`, so always type `aml:` in front when running aml skills.
 
 ## Folders
 
 - `plugin.json` — plugin settings (where the skills, agents, and hooks are)
-- `skills/` — the 7 skills
+- `skills/` — the 8 skills
 - `agents/verifier.agent.md` — the agent in charge of independent checks (called when `/aml:go` finishes)
-- `hooks.json` · `hooks/aml-guard.sh` — the safety-net hook (blocks three kinds of hard-to-undo actions)
+- `agents/test-writer.agent.md` — the agent that writes tests first without looking at the implementation (called by `/aml:test`)
+- `hooks.json` · `hooks/aml-guard.sh` — the safety-net hook (blocks three kinds of hard-to-undo actions and changes to tests locked by `/aml:test`)
 - `templates/` — 5 common templates (spec · task · progress · intent · review, same content as the other editions) and the Copilot-only `agents.template.md` · `skill.template.md`
 - `references/` — [switch prep](references/switching.md) · [checking the done criteria](references/verification.md) · [measuring rules](references/telemetry.md) · [what each document is for](references/artifact-chain.md)
 - `scripts/observe.py` — usage recording and summary (Python standard library only)
+- `scripts/testlock.py` — lock, comparison, and restore bookkeeping for `/aml:test` (Python standard library only)
 
 ## Blocking risky actions
 

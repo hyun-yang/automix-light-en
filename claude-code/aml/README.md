@@ -15,10 +15,10 @@ v0.6.0 is based on Anthropic's [AI-Native SDLC playbook](https://claude.com/blog
 | Code review | Bugs, security problems, whether requirements are met |
 | Improving after use | Small fixes go into `task.md`; new features or changes of direction go into `intent.md` |
 
-- **7 commands** — the basic flow is `/aml:new` → `/aml:go` → `/aml:review` → `/aml:next`. As needed, write development rules with `/aml:rule`, check progress with `/aml:status`, and check readiness with `/aml:doctor`.
-- **Markdown first** — command definitions, templates, and work results are kept as English markdown documents. The only running code is the usage-recording script (`scripts/observe.py`, Python standard library only) and the blocking hook (`hooks/aml-guard.sh`).
-- **Blocking risky actions** — blocks committing sensitive files, changing test files while fixing a bug, force pushes, and other risky actions, and explains why and what to do instead.
-- **A separate checking agent** — when the build is done, the `verifier` agent runs things itself to check the done criteria are met.
+- **8 commands** — the basic flow is `/aml:new` → `/aml:go` → `/aml:review` → `/aml:next`. As needed, write development rules with `/aml:rule`, check progress with `/aml:status`, and check readiness with `/aml:doctor`. To fix the grading criteria with tests first, use the optional `/aml:test` before and after `/aml:go`.
+- **Markdown first** — command definitions, templates, and work results are kept as English markdown documents. The only running code is the usage-recording script (`scripts/observe.py`), the test-lock script (`scripts/testlock.py`, both Python standard library only), and the blocking hook (`hooks/aml-guard.sh`).
+- **Blocking risky actions** — blocks committing sensitive files, changing test files while fixing a bug, changing tests locked by `/aml:test`, force pushes, and other risky actions, and explains why and what to do instead.
+- **A separate checking agent** — when the build is done, the `verifier` agent runs things itself to check the done criteria are met. With `/aml:test`, the `test-writer` agent, which doesn't look at the implementation code, writes the tests first.
 
 The design draws on the principles of "A Field Guide to Fable": keep prompts short, pass on the context of the work and not just the constraints, and find what's uncertain before starting. When building your first app, even knowing what needs deciding can feel overwhelming. So aml doesn't jump into building; it starts by sorting out the requirements through questions and answers.
 
@@ -46,7 +46,7 @@ powershell -ExecutionPolicy Bypass -File claude-code\install.ps1
 
 Copy the `/plugin marketplace add C:/Users/.../.claude-marketplaces/automix-light-en` command printed by the installer into Claude Code, then run `/plugin install aml@automix-light-en`. The [Windows 11 guide](../../README.md#install-on-windows-11) covers the prerequisites and download steps.
 
-When the 7 commands below, such as `/aml:new` and `/aml:go`, show up in `/help`, the install is done.
+When the 8 commands below, such as `/aml:new` and `/aml:go`, show up in `/help`, the install is done.
 
 ## How it flows
 
@@ -116,6 +116,18 @@ Checks the project's state before starting work or when something goes wrong. It
 - ❌ **Fix before working** — if `spec.md`, `task.md`, or `progress.md` is missing, or there are no done-criteria or task checkboxes, it points you to `/aml:new`.
 - ⚠️ **For your information** — checks whether `CLAUDE.md`, `intent.md`, and `REVIEW.md` exist, whether the bug-fix marker file (`.aml/FIXING`) is left over, the blocking feature, whether Git and `python3` are installed, whether a check was run after settings changed, and the Langfuse settings.
 
+### 8. `/aml:test` — tests first, written separately, locked (optional)
+
+This is an **optional command** you don't have to use, but it is usually recommended. When `/aml:new` finishes, it offers two paths: "write the tests first with `/aml:test`, then `/aml:go`" and "run `/aml:go` right away".
+
+When an AI writes the code first and then writes tests by looking at that code, the tests end up copying what the code does right now, and its bugs get treated as the right answer. `/aml:test` fixes the grading criteria (tests) **first**, separately from the implementation.
+
+- **Before go — write first** — for each feature, you pick 2–3 examples that are easy to get wrong (e.g. "an empty cart → 0"). The `test-writer` agent, which doesn't look at the implementation code, writes the tests, and runs them before the implementation exists to confirm they fail. Once you approve the "what you put in → what should come out" table, the tests are locked.
+- **During go** — `/aml:go` builds the implementation so the locked tests pass. The blocking hook stops changes to locked tests, and if an expected value has to change, it stops and asks.
+- **After go — finish check** — checks that the locked tests weren't changed in secret, and that the tests catch it when the code is broken on purpose in 2–3 places. Tests are added where something was missed, and then the lock is released. The tests stay and catch the same problem if it comes back later.
+
+The lock, comparison, and restore bookkeeping is handled by `scripts/testlock.py` (Python standard library only), so a working Python 3 is required. The lock makes it visible when a test changes in secret, but it cannot completely prevent the change. Work that is hard to test automatically, like screen appearance or documents, doesn't get forced tests; the reason is recorded instead.
+
 ## Blocking risky actions
 
 The blocking hook works in folders that have `spec.md` and `task.md`, and is on by default.
@@ -124,6 +136,7 @@ The blocking hook works in folders that have `spec.md` and `task.md`, and is on 
 |---|---|
 | Committing a `.env` file | Passwords and API keys can stay in the Git history even after the file is deleted. |
 | Changing test files while fixing a bug | Changing a test to make it pass may leave the real bug unfixed. |
+| Changing tests locked by `/aml:test` | Editing grading criteria a person checked, just to make them pass, removes that check. If an expected value has to change, it stops and asks. |
 | Force push, hard reset, mass file deletion | Work or history can disappear and be hard to recover. |
 
 To turn it off, set `guard: "off"` in `.aml/config.yaml`. For how it works in detail and how to add project-specific blocking rules, see [Handing work over and blocking risky actions](references/autonomy-and-guardrails.md).

@@ -73,4 +73,4 @@ Create them in the project root following the templates in `${CLAUDE_PLUGIN_ROOT
 
 ## 6. Get it confirmed
 
-Show a plain-words summary of spec.md and get it reviewed. If there are "Concerns", go over those first. If it's a git repository, commit the files you made (`plan: <one line>`). Once confirmed, say: "Run /aml:go to start building."
+Show a plain-words summary of spec.md and get it reviewed. If there are "Concerns", go over those first. If it's a git repository, commit the files you made (`plan: <one line>`). Once confirmed, offer two paths: "Write the tests first with /aml:test, then build with /aml:go (recommended) — this fixes the grading criteria first, using examples a person chose. Or run /aml:go to start building right away." If the plan is mostly about screen appearance or documents and automatic tests are hard, don't recommend /aml:test; say why in one line and only say "Run /aml:go to start building."

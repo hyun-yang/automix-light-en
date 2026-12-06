@@ -1,6 +1,6 @@
 # automix-light — Claude Code edition
 
-This is aml for Claude Code. With 7 commands (`/aml:new` · `/aml:go` · `/aml:review` · `/aml:next` · `/aml:rule` · `/aml:status` · `/aml:doctor`) you can go from planning through building, checking, and recording, to improving after use. Each command is explained in [`aml/README.md`](aml/README.md).
+This is aml for Claude Code. With 8 commands (`/aml:new` · `/aml:go` · `/aml:review` · `/aml:next` · `/aml:rule` · `/aml:status` · `/aml:doctor` · `/aml:test`) you can go from planning through building, checking, and recording, to improving after use. Each command is explained in [`aml/README.md`](aml/README.md).
 
 ## Install
 
@@ -29,7 +29,7 @@ powershell -ExecutionPolicy Bypass -File claude-code\install.ps1
 
 Copy the `/plugin marketplace add C:/Users/.../.claude-marketplaces/automix-light-en` command printed by the installer into Claude Code, then run `/plugin install aml@automix-light-en`. The execution-policy option applies only to this invocation. See the [Windows 11 guide](../README.md#install-on-windows-11) for prerequisite and troubleshooting details.
 
-When the 7 `/aml:` commands show up in `/help`, the install is done.
+When the 8 `/aml:` commands show up in `/help`, the install is done.
 
 Install either this English edition or the Korean edition ([automix-light](https://github.com/hyun-yang/automix-light)), not both — they use the same command names (`/aml:go` etc.).
 

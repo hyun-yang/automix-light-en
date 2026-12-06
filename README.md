@@ -19,7 +19,7 @@ You shape the idea, plan the build, build the app, and check it. Problems and wa
 | Code review | Bugs, security problems, whether requirements are met |
 | Improving after use | Small fixes go into `task.md`; new features or changes of direction go into `intent.md` |
 
-Command definitions, templates, and work results are all markdown files. The only running code is the usage-recording script (`observe.py`, Python standard library only) and the blocking hook of the Claude Code and Copilot CLI editions (`aml-guard.sh`, plus the Copilot edition's `aml-guard.ps1` and shared `aml-guard.py`).
+Command definitions, templates, and work results are all markdown files. The only running code is the usage-recording script (`observe.py`) and the test-lock script (`testlock.py`) (both Python standard library only), and the blocking hook of the Claude Code and Copilot CLI editions (`aml-guard.sh`, plus the Copilot edition's `aml-guard.ps1` and shared `aml-guard.py`).
 
 ## Which tool do you use?
 
@@ -127,6 +127,7 @@ cd automix-light-en
 | Writes development rules that prevent repeated mistakes | `/aml:rule` | `$aml:rule` | `/aml:rule` |
 | Shows progress, done-criteria pass rate, and total time and cost | `/aml:status` | `$aml:status` | `/aml:status` |
 | Checks you're ready to start work (doesn't change files) | `/aml:doctor` | `$aml:doctor` | `/aml:doctor` |
+| Before building, a helper that doesn't look at the implementation writes tests first and locks them; after building, it checks that the tests catch problems and releases the lock (optional, usually recommended) — once before and once after `/aml:go` | `/aml:test` | `$aml:test` | `/aml:test` |
 
 The plan and record files (`intent.md`·`spec.md`·`task.md`·`progress.md`·`REVIEW.md`) have the same format in all three tools, so you can move a project in progress to another tool and carry on. Only the project guide file (`CLAUDE.md` ↔ `AGENTS.md`) and the rule card location (`.claude/skills/` ↔ `.agents/skills/`) differ, and Codex and Copilot CLI both use `AGENTS.md` and `.agents/skills/`. The switching steps are in each folder's README. Use one tool at a time.
 
@@ -143,6 +144,7 @@ The commands below use Codex syntax. In Claude Code and Copilot CLI, use `/aml:`
 | Design / Task planning | `$aml:new` | `task.md`, mockups when needed, project guide file | Work order with Files / Risk / Proof; project guidance and rules |
 | Implementation | `$aml:go` | Code, per-task commits, `progress.md` | Tasks built in order, with notes on what changed and why |
 | Testing / Verification | `$aml:go` | Checked done criteria in `spec.md`, check results in `progress.md` | Checks by actually running things, including notes on anything that could not be checked |
+| Test-first (optional stage) | `$aml:test` | Locked tests, must-pass examples in `spec.md`, the example table and mutation-check results in `progress.md` | Fixes the grading criteria first with examples chosen before building, then checks after building that the tests are real |
 | Review | `$aml:go`, `$aml:review` | Review results in `progress.md`, using `REVIEW.md` as the checklist | Bugs, safety, and promises kept |
 | Maintenance / Next iteration | `$aml:next`, `$aml:rule` | Next tasks or a new `intent.md` entry; rules in the project guide or rule cards | Feedback from use and rules that prevent repeated mistakes |
 | Readiness check (across stages) | `$aml:doctor` | Readiness results shown in the conversation | Checks plan and guide files, available tools, and other prerequisites without changing files |
@@ -198,6 +200,7 @@ These four areas are not types of people. All four can be present in the same pe
 |---|---|---|---|
 | Blocking risky actions | The AML hook blocks committing `.env`, changing test files while fixing a bug, and force push · hard reset | This version has no AML-specific blocking hook. Codex's permission, sandbox, and approval settings apply depending on your environment, and don't guarantee the same blocking as the Claude edition's AML hook | The AML hook blocks the same three kinds of actions as the Claude Code edition and shows why. If the hook runs past its time limit (10 seconds), Copilot doesn't block the action |
 | Final check | A separate checking agent (`verifier`) runs things itself to check | Self-check by default. Recorded as "independent check" only when the check was actually handed to a separate agent | Calls the checking agent (`verifier`), and records "independent check" only when it was actually called |
+| Test-first (`test`, optional) | The `test-writer` agent writes them without looking at the implementation, and the AML hook blocks edits to locked tests | Handed to a separate agent only when allowed; otherwise written in the same session before the implementation. Edits to locked tests are not blocked automatically; the pre-commit check and the finish check compare file fingerprints to reveal changes | The `test-writer` agent writes them, and the AML hook blocks edits to locked tests |
 | Usage numbers | Model, time taken, tokens, est. cost. Sending to [Langfuse](https://langfuse.com) is optional and **off by default** | Model, time taken, tokens. Shows `Usage: no record` when the numbers can't be confirmed. Models without a confirmed price show "cost unknown". No Langfuse sending | Model, time taken, tokens, and the AI credits Copilot recorded. `Usage: no record` when the numbers can't be confirmed. Dollar cost shows "cost unknown". No Langfuse sending |
 
 ## Repository layout
